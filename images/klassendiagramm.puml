@@ -1,0 +1,133 @@
+@startuml klassendiagramm
+hide circle
+hide empty methods
+skinparam classAttributeIconSize 0
+skinparam nodesep 60
+skinparam ranksep 70
+skinparam class {
+  BackgroundColor #FEFEFE
+  BorderColor #333333
+}
+
+class Category {
+  categoryid : Integer
+  categoryname : String
+  description : String
+}
+
+class Supplier {
+  supplierid : Integer
+  companyname : String
+  contactname : String
+  contacttitle : String
+  address : String
+  city : String
+  region : String
+  postalcode : String
+  country : String
+  phone : String
+  fax : String
+  homepage : String
+}
+
+class Product {
+  productid : Integer
+  productname : String
+  quantityperunit : String
+  unitprice : BigDecimal
+  unitsinstock : Integer
+  unitsonorder : Integer
+  reorderlevel : Integer
+  discontinued : Integer
+}
+
+class Orderdetail {
+  id : OrderdetailId
+  unitprice : BigDecimal
+  quantity : Integer
+  discount : BigDecimal
+}
+
+class OrderdetailId <<embeddable>> {
+  orderid : Integer
+  productid : Integer
+}
+
+class Order {
+  orderid : Integer
+  orderdate : LocalDate
+  requireddate : LocalDate
+  shippeddate : LocalDate
+  freight : BigDecimal
+  shipname : String
+  shipaddress : String
+  shipcity : String
+  shipregion : String
+  shippostalcode : String
+  shipcountry : String
+}
+
+class Customer {
+  customerid : String
+  companyname : String
+  contactname : String
+  contacttitle : String
+  address : String
+  city : String
+  region : String
+  postalcode : String
+  country : String
+  phone : String
+  fax : String
+}
+
+class Shipper {
+  shipperid : Integer
+  companyname : String
+  phone : String
+}
+
+class Employee {
+  employeeid : Integer
+  lastname : String
+  firstname : String
+  title : String
+  titleofcourtesy : String
+  birthdate : LocalDate
+  hiredate : LocalDate
+  address : String
+  city : String
+  region : String
+  postalcode : String
+  country : String
+  homephone : String
+  extension : String
+  notes : String
+  photopath : String
+}
+
+class Territory {
+  territoryid : String
+  territorydescription : String
+}
+
+class Region {
+  regionid : Integer
+  regiondescription : String
+}
+
+Product "*" --> "suppliersBySupplierid\n0..1" Supplier
+Product "*" --> "categoriesByCategoryid\n0..1" Category
+
+Orderdetail "*" --> "ordersByOrderid\n1" Order
+Orderdetail "*" --> "productsByProductid\n1" Product
+Orderdetail *-- OrderdetailId
+
+Order "*" --> "customersByCustomerid\n0..1" Customer
+Order "*" --> "employeesByEmployeeid\n0..1" Employee
+Order "*" --> "shippersByShipvia\n0..1" Shipper
+
+Employee "*" --> "employeesByReportsto\n0..1" Employee
+Employee "*" --> "territories\n*" Territory
+Territory "*" --> "regionByRegionid\n1" Region
+@enduml

@@ -3,32 +3,73 @@
 
 ## Einrichten des Projekts
 
+.Datenbank starten
+* Starten Sie die H2-Datenbank mit `./h2-start.sh` (Linux/macOS) bzw. `h2-start.cmd` (Windows). +
+  Beim ersten Start wird die H2-Bibliothek automatisch in den Ordner `db` heruntergeladen.
+
 .Schritte zur Projektkonfiguration
 * In der Datei `application.properties` wurde folgende Zeile auskommentiert: +
-`# quarkus.hibernate-orm.database.generation=drop-and-create` +
+`# quarkus.hibernate-orm.schema-management.strategy=drop-and-create` +
   Dadurch sind wir selbst für die Erstellung der Datenbank verantwortlich!
 
 .Datenbank-Explorer einrichten
 * Öffnen Sie die bereitgestellte Datei `datasource.txt` und kopieren Sie deren Inhalt in die Zwischenablage.
 * Wechseln Sie rechts in den Abschnitt `Database`. Klicken Sie dort auf das Symbol `+` und wählen Sie in dem erscheinenden Menu `Import from Clipboard`.
 
-## Datenbank befüllen und JPA-Entities generieren
+## Datenbank befüllen
 
 .Datenbank mit Testdaten befüllen
 * Im Ordner `northwind_db_files` finden Sie SQL-Dateien zum Anlegen der Datenbankstruktur und zum Befüllen der Tabellen
 * Rechtsklick auf die Datenbankverbindung und Menueintrag `Run SQL Script...` auswählen
-* Wählen Sie nun die Datei `Derby_Northwind_1_CreateObjects.sql' aus. Dadurch werden die Tabellen in der Datenbank erstellt
-* Wiederholen Sie nun den letzten Schritt für die Datei `Derby_Northwind_2_InsertData.sql`. Dadurch werden die Testdaten importiert
+* Wählen Sie nun die Datei `Northwind_1_CreateObjects.sql` aus. Dadurch werden die Tabellen in der Datenbank erstellt
+* Wiederholen Sie nun den letzten Schritt für die Datei `Northwind_2_InsertData.sql`. Dadurch werden die Testdaten importiert
 
-.Möglichkeit, um JPA-Entities zu erstellen (wurde im Startprojekt bereits durchgeführt)
+* Optional können Sie sich ein ERD generieren lassen, um eine Hilfestellung für die Abfragen zu haben. +
+ Wählen Sie dazu: <Rechtsklick auf DB-Verbindung> `-> Diagrams -> Show Visualization...`
+
+<<<
+## JPA-Entities annotieren
+
+Im Package `at.htl.model` finden Sie für jede Tabelle eine Klasse. Diese Klassen sind derzeit *einfache POJOs*:
+Sie enthalten nur die einfachen Attribute samt Getter/Setter, aber noch *keine JPA-Annotationen* und *keine Beziehungsattribute*.
+
+.Klassendiagramm
+image::images/klassendiagramm.svg[Klassendiagramm Northwind]
+
+Die Pfeile geben die *Navigationsrichtung* an: Alle Beziehungen sind unidirektional
+(z.B. kennt ein `Product` seinen `Supplier`, aber ein `Supplier` kennt seine Produkte nicht).
+Die Beschriftung am Pfeilende ist der Name des Beziehungsattributs, das Sie in der Klasse ergänzen müssen.
+
+.Aufgabe
+* Annotieren Sie alle Klassen als JPA-Entities (`@Entity`, `@Id`, ...).
+* Ergänzen Sie die Beziehungsattribute laut Klassendiagramm (inkl. Getter/Setter) und annotieren Sie diese.
+
+.Hinweise
+* Die Attributnamen entsprechen den Spaltennamen der Tabellen (z.B. Attribut `productname` -> Spalte `PRODUCTNAME`).
+  `@Column` wird daher nur benötigt, wenn Attribut- und Spaltenname voneinander abweichen.
+* Die Tabellennamen weichen teilweise von den Klassennamen ab (z.B. Klasse `Product` -> Tabelle `PRODUCTS`) -> `@Table`
+* Die Fremdschlüsselspalten heißen anders als die Beziehungsattribute
+  (z.B. `suppliersBySupplierid` -> Spalte `SUPPLIERID`) -> `@JoinColumn`
+* Die Primärschlüssel mit Datentyp `Integer` werden von der Datenbank vergeben (Identity-Spalten) ->
+  `@GeneratedValue(strategy = GenerationType.IDENTITY)`.
+  `Customer` und `Territory` haben Text-Schlüssel, die nicht automatisch vergeben werden.
+* `Employee.employeesByReportsto` ist eine Beziehung der Tabelle `EMPLOYEES` auf sich selbst (Spalte `REPORTSTO`).
+* `Employee.territories` ist eine n:m-Beziehung. Die Zuordnung wird in der Tabelle `EMPLOYEETERRITORIES`
+  (Spalten `EMPLOYEEID` und `TERRITORYID`) gespeichert -> `@ManyToMany` mit `@JoinTable`. +
+  Achtung: Eine `@ManyToMany`-Beziehung wird standardmäßig _lazy_ geladen. Damit beim Ausgeben eines `Employee`
+  als JSON kein Fehler auftritt, annotieren Sie das Attribut zusätzlich mit `@JsonIgnore`.
+* `Orderdetail` hat einen zusammengesetzten Primärschlüssel (`ORDERID`, `PRODUCTID`).
+  Dieser ist in der Klasse `OrderdetailId` bereits fertig vorgegeben und in `Orderdetail` als `@EmbeddedId` eingebunden.
+  Die beiden Beziehungsattribute `ordersByOrderid` und `productsByProductid` verwenden dieselben Spalten wie der Schlüssel.
+  Annotieren Sie diese daher zusätzlich mit `@MapsId("orderid")` bzw. `@MapsId("productid")`.
+
+.Falls Sie nicht weiterkommen: JPA-Entities generieren lassen
 * Rechtsklick auf die Datenbankverbindung und Menueintrag `Generate Persistence Mapping` auswählen
 * Konfigurieren Sie das Mapping nach folgenden Regeln:
  ** Einzahl verwenden (Orders -> Order, Customers -> Customer, ...)
  ** Entfernen der bidirektionalen Beziehungen (die Beziehungsattribute, die jeweils eine Collection-Klasse referenzieren bitte abwählen)
  ** Entfernen Sie die einfachen Beziehungsattribute (ID-Attribute) und wählen Sie stattdessen die Beziehungsattribute mit Objektreferenzen (z.B. Order: nicht CustomerID-Attribut einfügen sondern Customer-Referenz einfügen)
-
-* Optional können Sie sich ein ERD generieren lassen, um eine Hilfestellung für die Abfragen zu haben. +
- Wählen Sie dazu: <Rechtsklick auf DB-Verbindung> `-> Diagrams -> Show Visualization...`
+* Vergleichen Sie das Ergebnis anschließend mit dem Klassendiagramm und passen Sie die Namen und Navigationsrichtungen bei Bedarf an.
 
 <<<
 ## Reports erstellen
@@ -122,12 +163,12 @@ Result::
     "contacttitle": "Marketing Manager",
     "address": "9-8 Sekimai Musashino-shi",
     "city": "Tokyo",
-    "region": "",
+    "region": null,
     "postalcode": "100",
     "country": "Japan",
     "phone": "(03) 3555-5011",
-    "fax": "",
-    "homepage": ""
+    "fax": null,
+    "homepage": null
   },
   {
     "supplierid": 6,
@@ -136,11 +177,11 @@ Result::
     "contacttitle": "Marketing Representative",
     "address": "92 Setsuko Chuo-ku",
     "city": "Osaka",
-    "region": "",
+    "region": null,
     "postalcode": "545",
     "country": "Japan",
     "phone": "(06) 431-7877",
-    "fax": "",
+    "fax": null,
     "homepage": "Mayumi's (on the World Wide Web)#http://www.microsoft.com/accessdev/sampleapps/mayumi.htm#"
   }, ...
 ]
