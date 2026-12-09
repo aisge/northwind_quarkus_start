@@ -1,9 +1,15 @@
 package at.htl.model;
 
+import jakarta.persistence.*;
+
 import java.math.BigDecimal;
 
+@Entity
+@Table(name = "PRODUCTS")
 public class Product {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer productid;
     private String productname;
     private String quantityperunit;
@@ -12,6 +18,14 @@ public class Product {
     private Integer unitsonorder;
     private Integer reorderlevel;
     private Integer discontinued;
+
+    @ManyToOne
+    @JoinColumn(name = "SUPPLIERID")
+    private Supplier suppliersBySupplierid;
+
+    @ManyToOne
+    @JoinColumn(name = "CATEGORYID")
+    private Category categoriesByCategoryid;
 
     public Integer getProductid() {
         return productid;
@@ -75,5 +89,21 @@ public class Product {
 
     public void setDiscontinued(Integer discontinued) {
         this.discontinued = discontinued;
+    }
+
+    public Supplier getSuppliersBySupplierid() {
+        return suppliersBySupplierid;
+    }
+
+    public void setSuppliersBySupplierid(Supplier suppliersBySupplierid) {
+        this.suppliersBySupplierid = suppliersBySupplierid;
+    }
+
+    public Category getCategoriesByCategoryid() {
+        return categoriesByCategoryid;
+    }
+
+    public void setCategoriesByCategoryid(Category categoriesByCategoryid) {
+        this.categoriesByCategoryid = categoriesByCategoryid;
     }
 }

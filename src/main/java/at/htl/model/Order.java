@@ -1,10 +1,16 @@
 package at.htl.model;
 
+import jakarta.persistence.*;
+
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
+@Entity
+@Table(name = "ORDERS")
 public class Order {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer orderid;
     private LocalDate orderdate;
     private LocalDate requireddate;
@@ -16,6 +22,18 @@ public class Order {
     private String shipregion;
     private String shippostalcode;
     private String shipcountry;
+
+    @ManyToOne
+    @JoinColumn(name = "CUSTOMERID")
+    private Customer customersByCustomerid;
+
+    @ManyToOne
+    @JoinColumn(name = "EMPLOYEEID")
+    private Employee employeesByEmployeeid;
+
+    @ManyToOne
+    @JoinColumn(name = "SHIPVIA")
+    private Shipper shippersByShipvia;
 
     public Integer getOrderid() {
         return orderid;
@@ -103,5 +121,29 @@ public class Order {
 
     public void setShipcountry(String shipcountry) {
         this.shipcountry = shipcountry;
+    }
+
+    public Customer getCustomersByCustomerid() {
+        return customersByCustomerid;
+    }
+
+    public void setCustomersByCustomerid(Customer customersByCustomerid) {
+        this.customersByCustomerid = customersByCustomerid;
+    }
+
+    public Employee getEmployeesByEmployeeid() {
+        return employeesByEmployeeid;
+    }
+
+    public void setEmployeesByEmployeeid(Employee employeesByEmployeeid) {
+        this.employeesByEmployeeid = employeesByEmployeeid;
+    }
+
+    public Shipper getShippersByShipvia() {
+        return shippersByShipvia;
+    }
+
+    public void setShippersByShipvia(Shipper shippersByShipvia) {
+        this.shippersByShipvia = shippersByShipvia;
     }
 }

@@ -1,7 +1,12 @@
 package at.htl.model;
 
+import jakarta.persistence.*;
+
+@Entity
+@Table(name = "CUSTOMERS")
 public class Customer {
 
+    @Id
     private String customerid;
     private String companyname;
     private String contactname;

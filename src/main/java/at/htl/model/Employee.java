@@ -1,9 +1,18 @@
 package at.htl.model;
 
-import java.time.LocalDate;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import jakarta.persistence.*;
 
+import java.time.LocalDate;
+import java.util.HashSet;
+import java.util.Set;
+
+@Entity
+@Table(name = "EMPLOYEES")
 public class Employee {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer employeeid;
     private String lastname;
     private String firstname;
@@ -20,6 +29,17 @@ public class Employee {
     private String extension;
     private String notes;
     private String photopath;
+
+    @ManyToOne
+    @JoinColumn(name = "REPORTSTO")
+    private Employee employeesByReportsto;
+
+    @JsonIgnore     // lazy geladen -> nicht in JSON ausgeben (sonst LazyInitializationException)
+    @ManyToMany
+    @JoinTable(name = "EMPLOYEETERRITORIES",
+            joinColumns = @JoinColumn(name = "EMPLOYEEID"),
+            inverseJoinColumns = @JoinColumn(name = "TERRITORYID"))
+    private Set<Territory> territories = new HashSet<>();
 
     public Integer getEmployeeid() {
         return employeeid;
@@ -147,5 +167,21 @@ public class Employee {
 
     public void setPhotopath(String photopath) {
         this.photopath = photopath;
+    }
+
+    public Employee getEmployeesByReportsto() {
+        return employeesByReportsto;
+    }
+
+    public void setEmployeesByReportsto(Employee employeesByReportsto) {
+        this.employeesByReportsto = employeesByReportsto;
+    }
+
+    public Set<Territory> getTerritories() {
+        return territories;
+    }
+
+    public void setTerritories(Set<Territory> territories) {
+        this.territories = territories;
     }
 }

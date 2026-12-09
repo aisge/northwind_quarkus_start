@@ -1,7 +1,13 @@
 package at.htl.model;
 
+import jakarta.persistence.*;
+
+@Entity
+@Table(name = "SUPPLIERS")
 public class Supplier {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer supplierid;
     private String companyname;
     private String contactname;
